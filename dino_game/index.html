@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>3D Runner Game</title>
+  <style>
+    body { margin:0; overflow:hidden; }
+    canvas { display:block; }
+  </style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>
+let scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87CEEB); // sky blue
+
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Ground
+let groundGeo = new THREE.PlaneGeometry(200, 200);
+let groundMat = new THREE.MeshPhongMaterial({color:0x228B22});
+let ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI/2;
+scene.add(ground);
+
+// Player (cube placeholder)
+let playerGeo = new THREE.BoxGeometry(1,2,1);
+let playerMat = new THREE.MeshPhongMaterial({color:0x0000ff});
+let player = new THREE.Mesh(playerGeo, playerMat);
+player.position.set(0,1,0);
+scene.add(player);
+
+// Lighting
+let light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(5,10,7.5);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0x404040));
+
+// Camera position
+camera.position.set(0,5,10);
+camera.lookAt(0,0,0);
+
+// Jump physics
+let velocityY = 0;
+let jumping = false;
+document.addEventListener("keydown", e => {
+  if (e.code === "Space" && !jumping) {
+    velocityY = 0.3; // jump strength
+    jumping = true;
+  }
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  // Apply gravity
+  if (jumping) {
+    player.position.y += velocityY;
+    velocityY -= 0.02; // gravity
+    if (player.position.y <= 1) {
+      player.position.y = 1;
+      jumping = false;
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
+
+
+
